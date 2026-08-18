@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>برنامه باشگاه</title>
+<meta name="description" content="برنامه تمرینی سه جلسه‌ای">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="باشگاه">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfont/woff2/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfont/woff2/Vazirmatn-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfont/woff2/Vazirmatn-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfont/woff2/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfont/woff2/Vazirmatn-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root{
+  --bg-0:#08080d;
+  --bg-1:#0e0e16;
+  --glass-fill: rgba(255,255,255,0.055);
+  --glass-fill-hi: rgba(255,255,255,0.10);
+  --glass-border: rgba(255,255,255,0.14);
+  --glass-border-hi: rgba(255,255,255,0.28);
+  --text-0:#f5f6fa;
+  --text-1:#a9acc0;
+  --text-2:#6c6f85;
+  --cyan:#7dd3fc;
+  --violet:#a78bfa;
+  --amber:#fbbf24;
+  --amber-dim: rgba(251,191,36,0.35);
+  --danger:#fb7185;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{
+  margin:0; padding:0; height:100%;
+  background: var(--bg-0);
+  color: var(--text-0);
+  font-family:'Vazirmatn', system-ui, sans-serif;
+  overflow-x:hidden;
+}
+body{
+  min-height:100dvh;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(167,139,250,0.16), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 100% 0%, rgba(125,211,252,0.12), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(251,191,36,0.06), transparent 60%),
+    var(--bg-0);
+  background-attachment:fixed;
+}
+button{ font-family:inherit; }
+::selection{ background: var(--amber-dim); }
+
+/* ---------- Ambient blobs ---------- */
+.blob{
+  position:fixed; border-radius:50%; filter:blur(70px);
+  pointer-events:none; z-index:0; opacity:0.55;
+}
+.blob-1{ width:280px; height:280px; top:-80px; right:-60px; background:radial-gradient(circle, var(--violet), transparent 70%); }
+.blob-2{ width:240px; height:240px; bottom:10%; left:-80px; background:radial-gradient(circle, var(--cyan), transparent 70%); }
+
+/* ---------- Layout shell ---------- */
+.app{
+  position:relative; z-index:1;
+  max-width:560px; margin:0 auto;
+  min-height:100dvh;
+  padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + 120px);
+  display:flex; flex-direction:column; gap:18px;
+}
+
+/* ---------- Header ---------- */
+.header{ display:flex; flex-direction:column; gap:4px; padding:0 4px; }
+.header .eyebrow{
+  font-size:12.5px; font-weight:600; letter-spacing:0.04em;
+  color: var(--text-1);
+  display:flex; align-items:center; gap:6px;
+}
+.header .eyebrow::before{
+  content:''; width:6px; height:6px; border-radius:50%;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  box-shadow: 0 0 8px var(--cyan);
+}
+.header h1{
+  margin:2px 0 0; font-size:26px; font-weight:800; letter-spacing:-0.01em;
+  background: linear-gradient(90deg, #fff 30%, var(--text-1));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+/* ---------- Day tabs (segmented glass) ---------- */
+.tabs{
+  position:sticky; top: calc(var(--safe-top) + 8px); z-index:20;
+  display:flex; gap:6px; padding:5px;
+  background: rgba(20,20,30,0.55);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.tab{
+  flex:1; position:relative; border:none; background:transparent;
+  color: var(--text-1); font-weight:600; font-size:14px;
+  padding:11px 6px; border-radius:15px; cursor:pointer;
+  transition: color .25s ease;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+}
+.tab .tab-day{ font-size:14px; }
+.tab .tab-sub{ font-size:10px; font-weight:500; color:var(--text-2); transition:color .25s ease; }
+.tab.active{ color:#0a0a0f; }
+.tab.active .tab-sub{ color: rgba(10,10,15,0.65); }
+.tab-pill{
+  position:absolute; inset:0; border-radius:15px; z-index:-1;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  box-shadow: 0 4px 16px rgba(125,211,252,0.35);
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+
+/* ---------- Day progress strip ---------- */
+.day-progress{
+  display:flex; align-items:center; gap:10px;
+  padding:2px 6px;
+}
+.day-progress .bar{
+  flex:1; height:6px; border-radius:999px;
+  background: rgba(255,255,255,0.08);
+  overflow:hidden; position:relative;
+}
+.day-progress .fill{
+  height:100%; border-radius:999px;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  transition: width .5s cubic-bezier(.22,1,.36,1);
+  box-shadow: 0 0 10px rgba(125,211,252,0.5);
+}
+.day-progress .pct{ font-size:12px; font-weight:700; color:var(--text-1); min-width:34px; text-align:left; direction:ltr; }
+
+/* ---------- Exercise list ---------- */
+.list{ display:flex; flex-direction:column; gap:12px; }
+
+.card{
+  border-radius:22px;
+  background: linear-gradient(160deg, var(--glass-fill-hi), var(--glass-fill));
+  border:1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08);
+  overflow:hidden;
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.card.done{
+  border-color: var(--amber-dim);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(251,191,36,0.12);
+}
+.card-head{
+  display:flex; align-items:center; gap:12px;
+  padding:14px 14px; cursor:pointer; user-select:none;
+}
+.idx-ring{
+  flex:none; width:38px; height:38px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; color: var(--text-1);
+  background: rgba(255,255,255,0.06);
+  border:1px solid var(--glass-border);
+  position:relative;
+}
+.idx-ring svg{ position:absolute; inset:0; transform:rotate(-90deg); }
+.idx-ring circle{ fill:none; stroke-width:2.5; }
+.idx-ring .track{ stroke: rgba(255,255,255,0.08); }
+.idx-ring .prog{ stroke: url(#ringGrad); stroke-linecap:round; transition: stroke-dashoffset .4s ease; }
+.idx-ring .num{ position:relative; z-index:1; }
+.idx-ring.complete{ background: linear-gradient(135deg, var(--cyan), var(--violet)); color:#0a0a0f; }
+.idx-ring.complete > svg{ display:none; }
+
+.card-title{ flex:1; min-width:0; }
+.card-title .name{ font-size:15.5px; font-weight:700; line-height:1.35; }
+.card-title .scheme{
+  margin-top:2px; font-size:12.5px; color: var(--text-1); font-weight:500;
+  display:flex; align-items:center; gap:5px; direction:rtl;
+}
+.card-title .scheme .warm{
+  color: var(--amber); font-weight:600;
+}
+.chev{
+  flex:none; width:20px; height:20px; color: var(--text-2);
+  transition: transform .3s ease;
+}
+.card.open .chev{ transform: rotate(180deg); }
+
+.card-body{
+  max-height:0; overflow:hidden;
+  transition: max-height .35s cubic-bezier(.22,1,.36,1);
+}
+.card.open .card-body{ max-height:400px; }
+.sets{
+  display:flex; flex-wrap:wrap; gap:10px;
+  padding: 10px 14px 16px;
+}
+.set-chip{
+  flex:none; min-width:56px; height:44px; padding:0 12px;
+  border-radius:14px;
+  background: rgba(255,255,255,0.05);
+  border:1px solid var(--glass-border);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1px; cursor:pointer; position:relative;
+  transition: all .2s ease;
+}
+.set-chip .lbl{ font-size:9.5px; color:var(--text-2); font-weight:600; letter-spacing:0.02em; }
+.set-chip .reps{ font-size:13px; font-weight:700; color:var(--text-0); }
+.set-chip.checked{
+  background: linear-gradient(135deg, rgba(125,211,252,0.32), rgba(167,139,250,0.32));
+  border-color: rgba(167,139,250,0.6);
+}
+.set-chip.checked .reps{ color: var(--text-0); }
+.set-chip.checked::after{
+  content:''; position:absolute; inset:0; border-radius:14px;
+  background: rgba(0,0,0,0.0);
+}
+.set-chip.warm{ border-style:dashed; }
+.set-chip.warm .lbl{ color: var(--amber); }
+.set-chip.checked.warm{
+  background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(251,191,36,0.10));
+  border-color: var(--amber-dim);
+}
+.set-chip:active{ transform: scale(0.94); }
+.check-mark{
+  position:absolute; top:-6px; left:-6px; width:16px; height:16px;
+  border-radius:50%; background: linear-gradient(135deg, var(--cyan), var(--violet));
+  display:none; align-items:center; justify-content:center;
+  border:2px solid var(--bg-1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.set-chip.checked .check-mark{ display:flex; }
+.check-mark svg{ width:9px; height:9px; }
+
+.reset-row{
+  padding: 0 14px 14px; display:flex; justify-content:flex-end;
+}
+.reset-btn{
+  border:none; background:transparent; color:var(--text-2);
+  font-size:11.5px; font-weight:600; cursor:pointer;
+  padding:4px 8px; border-radius:8px;
+}
+.reset-btn:active{ background: rgba(255,255,255,0.06); }
+
+/* ---------- Floating progress ring (signature) ---------- */
+.fab{
+  position:fixed; z-index:30;
+  bottom: calc(var(--safe-bottom) + 20px);
+  left:50%; transform:translateX(-50%);
+  width:64px; height:64px;
+  border-radius:50%;
+  background: rgba(20,20,30,0.6);
+  border:1px solid var(--glass-border-hi);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 10px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.fab svg{ position:absolute; inset:0; transform:rotate(-90deg); width:64px; height:64px; }
+.fab circle{ fill:none; stroke-width:4; }
+.fab .track{ stroke: rgba(255,255,255,0.08); }
+.fab .prog{ stroke: url(#fabGrad); stroke-linecap:round; transition: stroke-dashoffset .5s cubic-bezier(.22,1,.36,1); }
+.fab .pct{ font-size:14px; font-weight:800; color:var(--text-0); z-index:1; }
+.fab.complete .pct{ font-size:20px; }
+
+/* ---------- Install prompt ---------- */
+.install-toast{
+  position:fixed; z-index:40; left:16px; right:16px;
+  bottom: calc(var(--safe-bottom) + 100px);
+  max-width:528px; margin:0 auto;
+  background: rgba(20,20,30,0.72);
+  border:1px solid var(--glass-border-hi);
+  border-radius:18px;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 10px 36px rgba(0,0,0,0.45);
+  padding:14px 14px;
+  display:flex; align-items:center; gap:12px;
+  transform: translateY(140%); opacity:0;
+  transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .3s ease;
+}
+.install-toast.show{ transform: translateY(0); opacity:1; }
+.install-toast .ic{
+  flex:none; width:38px; height:38px; border-radius:12px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  display:flex; align-items:center; justify-content:center;
+}
+.install-toast .txt{ flex:1; min-width:0; }
+.install-toast .txt b{ display:block; font-size:13.5px; font-weight:700; }
+.install-toast .txt span{ display:block; font-size:11.5px; color:var(--text-1); margin-top:1px; }
+.install-toast button.go{
+  flex:none; border:none; padding:9px 14px; border-radius:11px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color:#0a0a0f; font-weight:700; font-size:12.5px; cursor:pointer;
+}
+.install-toast button.close{
+  flex:none; border:none; background:transparent; color:var(--text-2);
+  width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:16px;
+}
+
+/* ---------- misc ---------- */
+.hint{
+  text-align:center; font-size:11.5px; color:var(--text-2);
+  padding-top:2px;
+}
+a{ color:inherit; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="fabGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <div class="header">
+    <div class="eyebrow">برنامه تمرینی</div>
+    <h1 id="dayTitle">روز ۱</h1>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="day-progress">
+    <div class="bar"><div class="fill" id="dayFill" style="width:0%"></div></div>
+    <div class="pct" id="dayPct">0%</div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="hint">روی هر حرکت بزن تا ست‌ها باز بشن، هر ست رو با لمس تیک بزن</div>
+</div>
+
+<div class="fab" id="fab" title="پیشرفت کل">
+  <svg viewBox="0 0 64 64">
+    <circle class="track" cx="32" cy="32" r="27"></circle>
+    <circle class="prog" id="fabRing" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"></circle>
+  </svg>
+  <div class="pct" id="fabPct">0%</div>
+</div>
+
+<div class="install-toast" id="installToast">
+  <div class="ic">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="#0a0a0f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="txt">
+    <b>نصب روی گوشی</b>
+    <span>مثل یک اپ واقعی از صفحه اصلی بازش کن</span>
+  </div>
+  <button class="go" id="installGo">نصب</button>
+  <button class="close" id="installClose">✕</button>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const PROGRAM = [
+  {
+    id:'d1', label:'روز ۱', sub:'پایین‌تنه',
+    exercises:[
+      {n:'باکس استپ', warm:12, sets:4, reps:12},
+      {n:'اسکوات راه‌رفتن', warm:10, sets:4, reps:10},
+      {n:'خارج ران دستگاه', sets:4, reps:15},
+      {n:'کیک ساید با صفحه، زانو خم', warm:12, sets:3, reps:12},
+      {n:'لانچ بلغاری', warm:12, sets:3, reps:12},
+      {n:'کیک‌بک سیم‌کش', warm:10, sets:3, reps:10},
+      {n:'راه ضربدری', sets:4, reps:20},
+      {n:'ساق صفحه بالای سر', sets:4, reps:15},
+      {n:'کرانچ سیم‌کش', sets:3, reps:20},
+      {n:'پهلو چوب نیمه', sets:4, reps:25},
+      {n:'پلانک', sets:3, reps:'۱ دقیقه', isTime:true},
+    ]
+  },
+  {
+    id:'d2', label:'روز ۲', sub:'بالاتنه',
+    exercises:[
+      {n:'سرشانه چوب چرخشی', sets:4, reps:15},
+      {n:'چوپانی لب نیمکت، کشش فیله با چوب', sets:1, reps:'—', freeform:true},
+      {n:'لت دست باز', sets:4, reps:12},
+      {n:'پولینگ V بار', sets:4, reps:12},
+      {n:'پشت بازو فرانسوی', sets:3, reps:12},
+      {n:'دیپ زاویه ۹۰ درجه', sets:4, reps:12},
+      {n:'فیله دستگاه', sets:3, reps:20},
+      {n:'شکم پا صاف', sets:3, reps:20},
+      {n:'پهلو سیم‌کش از بالا', sets:4, reps:25},
+      {n:'پلانک سربازی', sets:3, reps:'max', isMax:true},
+      {n:'شکم خلبانی', sets:3, reps:'max', isMax:true},
+    ]
+  },
+  {
+    id:'d3', label:'روز ۳', sub:'ترکیبی',
+    exercises:[
+      {n:'استپ‌اپ سرعتی', sets:3, reps:'max', isMax:true},
+      {n:'چرخش کتل‌بل دور ران', sets:3, reps:15},
+      {n:'خیاز تک دمبل روی استپ', sets:4, reps:15},
+      {n:'پشت ران دستگاه، تکیه به آرنج', sets:3, reps:12},
+      {n:'جلو ران سه‌وضعیت', sets:3, reps:'۱۰+۱۰+۱۰', triReps:[10,10,10]},
+      {n:'لانچ تناوبی', sets:3, reps:'۱۲+۱۲', triReps:[12,12]},
+      {n:'ساق دستگاه سه‌مرحله‌ای', sets:3, reps:'۱۲+۱۵', triReps:[12,15]},
+      {n:'کرانچ دمبل بالای سر', sets:3, reps:20},
+      {n:'پهلو صفحه', sets:4, reps:25},
+      {n:'فیله روی کمر', sets:4, reps:'max', isMax:true},
+      {n:'پلانک ساید مورب', sets:4, reps:15},
+    ]
+  }
+];
+
+const toFa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+/* ================= STATE ================= */
+const STORE_KEY = 'gymProgress_v1';
+let state = loadState();
+let activeDay = state.activeDay || 0;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { activeDay:0, checks:{} };
+}
+function saveState(){
+  state.activeDay = activeDay;
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+function setKey(dayId, exIdx, setIdx){ return `${dayId}:${exIdx}:${setIdx}`; }
+
+function totalSetsFor(ex){
+  if(ex.freeform) return 1;
+  return (ex.warm ? 1 : 0) + ex.sets;
+}
+function checkedCountFor(dayId, exIdx, ex){
+  let c = 0;
+  const total = totalSetsFor(ex);
+  for(let i=0;i<total;i++){
+    if(state.checks[setKey(dayId, exIdx, i)]) c++;
+  }
+  return c;
+}
+
+/* ================= RENDER: TABS ================= */
+const tabsEl = document.getElementById('tabs');
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  PROGRAM.forEach((day, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (i===activeDay ? ' active' : '');
+    btn.innerHTML = `
+      ${i===activeDay ? '<div class="tab-pill"></div>' : ''}
+      <span class="tab-day">${day.label}</span>
+      <span class="tab-sub">${day.sub}</span>
+    `;
+    btn.addEventListener('click', ()=>{
+      if(activeDay === i) return;
+      activeDay = i;
+      saveState();
+      renderTabs();
+      renderList();
+      updateProgress();
+    });
+    tabsEl.appendChild(btn);
+  });
+}
+
+/* ================= RENDER: LIST ================= */
+const listEl = document.getElementById('list');
+const dayTitleEl = document.getElementById('dayTitle');
+let openCard = null; // exIdx currently open, per render
+
+function renderList(){
+  const day = PROGRAM[activeDay];
+  dayTitleEl.textContent = day.label + ' — ' + day.sub;
+  listEl.innerHTML = '';
+  openCard = null;
+
+  day.exercises.forEach((ex, exIdx)=>{
+    const total = totalSetsFor(ex);
+    const done = checkedCountFor(day.id, exIdx, ex);
+    const complete = done === total && total > 0;
+    const circumference = 2 * Math.PI * 15;
+    const offset = circumference * (1 - (total? done/total : 0));
+
+    const card = document.createElement('div');
+    card.className = 'card' + (complete ? ' done' : '');
+    card.dataset.exidx = exIdx;
+
+    const schemeHtml = renderSchemeText(ex);
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="idx-ring ${complete ? 'complete':''}">
+          <svg viewBox="0 0 34 34">
+            <circle class="track" cx="17" cy="17" r="15"></circle>
+            <circle class="prog" cx="17" cy="17" r="15" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
+          </svg>
+          <span class="num">${complete ? checkSvg() : toFa(exIdx+1)}</span>
+        </div>
+        <div class="card-title">
+          <div class="name">${ex.n}</div>
+          <div class="scheme">${schemeHtml}</div>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="sets">${renderSetChips(day.id, exIdx, ex)}</div>
+        <div class="reset-row"><button class="reset-btn" data-reset="${exIdx}">پاک کردن این حرکت</button></div>
+      </div>
+    `;
+
+    card.querySelector('.card-head').addEventListener('click', ()=>{
+      const isOpen = card.classList.contains('open');
+      listEl.querySelectorAll('.card.open').forEach(c=>c.classList.remove('open'));
+      if(!isOpen) card.classList.add('open');
+    });
+
+    card.querySelectorAll('.set-chip').forEach(chip=>{
+      chip.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const k = chip.dataset.key;
+        state.checks[k] = !state.checks[k];
+        saveState();
+        chip.classList.toggle('checked', !!state.checks[k]);
+        updateCardRing(card, day.id, exIdx, ex);
+        updateProgress();
+      });
+    });
+
+    card.querySelector('[data-reset]').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const total = totalSetsFor(ex);
+      for(let i=0;i<total;i++){ delete state.checks[setKey(day.id, exIdx, i)]; }
+      saveState();
+      card.querySelectorAll('.set-chip').forEach(chip=>chip.classList.remove('checked'));
+      updateCardRing(card, day.id, exIdx, ex);
+      updateProgress();
+    });
+
+    listEl.appendChild(card);
+  });
+}
+
+function checkSvg(){
+  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#0a0a0f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function updateCardRing(card, dayId, exIdx, ex){
+  const total = totalSetsFor(ex);
+  const done = checkedCountFor(dayId, exIdx, ex);
+  const complete = done === total && total > 0;
+  const circumference = 2 * Math.PI * 15;
+  const offset = circumference * (1 - (total ? done/total : 0));
+
+  card.classList.toggle('done', complete);
+  const ring = card.querySelector('.idx-ring');
+  ring.classList.toggle('complete', complete);
+  const progCircle = ring.querySelector('.prog');
+  progCircle.setAttribute('stroke-dasharray', circumference.toFixed(1));
+  progCircle.setAttribute('stroke-dashoffset', offset.toFixed(1));
+  const numEl = ring.querySelector('.num');
+  numEl.innerHTML = complete ? checkSvg() : toFa(exIdx+1);
+}
+
+function renderSchemeText(ex){
+  if(ex.freeform) return `<span>تا حد نیاز</span>`;
+  let parts = [];
+  if(ex.warm) parts.push(`<span class="warm">گرم‌کردن ${toFa(ex.warm)}</span>`);
+  if(ex.triReps){
+    parts.push(`${toFa(ex.sets)} × ${ex.triReps.map(toFa).join('+')}`);
+  } else if(ex.isMax){
+    parts.push(`${toFa(ex.sets)} × max`);
+  } else if(ex.isTime){
+    parts.push(`${toFa(ex.sets)} × ${ex.reps}`);
+  } else {
+    parts.push(`${toFa(ex.sets)} × ${toFa(ex.reps)}`);
+  }
+  return parts.join(' <span style="opacity:.4">•</span> ');
+}
+
+function renderSetChips(dayId, exIdx, ex){
+  if(ex.freeform){
+    const k = setKey(dayId, exIdx, 0);
+    const checked = !!state.checks[k];
+    return `
+      <div class="set-chip ${checked?'checked':''}" data-key="${k}" style="min-width:100%;flex-direction:row;gap:8px;">
+        <span class="check-mark">${checkSvg()}</span>
+        <span class="reps">انجام شد</span>
+      </div>`;
+  }
+
+  let html = '';
+  let idx = 0;
+
+  if(ex.warm){
+    const k = setKey(dayId, exIdx, idx);
+    const checked = !!state.checks[k];
+    html += `
+      <div class="set-chip warm ${checked?'checked':''}" data-key="${k}">
+        <span class="check-mark">${checkSvg()}</span>
+        <span class="lbl">گرم</span>
+        <span class="reps">${toFa(ex.warm)}</span>
+      </div>`;
+    idx++;
+  }
+
+  for(let s=0; s<ex.sets; s++){
+    const k = setKey(dayId, exIdx, idx);
+    const checked = !!state.checks[k];
+    let repsLabel;
+    if(ex.triReps) repsLabel = toFa(ex.triReps[s] ?? ex.triReps[ex.triReps.length-1]);
+    else if(ex.isMax) repsLabel = 'max';
+    else if(ex.isTime) repsLabel = ex.reps;
+    else repsLabel = toFa(ex.reps);
+
+    html += `
+      <div class="set-chip ${checked?'checked':''}" data-key="${k}">
+        <span class="check-mark">${checkSvg()}</span>
+        <span class="lbl">ست ${toFa(s+1)}</span>
+        <span class="reps">${repsLabel}</span>
+      </div>`;
+    idx++;
+  }
+  return html;
+}
+
+/* ================= PROGRESS (day strip + FAB overall) ================= */
+const dayFill = document.getElementById('dayFill');
+const dayPct = document.getElementById('dayPct');
+const fab = document.getElementById('fab');
+const fabRing = document.getElementById('fabRing');
+const fabPct = document.getElementById('fabPct');
+const FAB_CIRC = 2*Math.PI*27;
+
+function updateProgress(){
+  // current day
+  const day = PROGRAM[activeDay];
+  let dTotal=0, dDone=0;
+  day.exercises.forEach((ex, i)=>{
+    const t = totalSetsFor(ex);
+    dTotal += t;
+    dDone += checkedCountFor(day.id, i, ex);
+  });
+  const dPct = dTotal ? Math.round(dDone/dTotal*100) : 0;
+  dayFill.style.width = dPct + '%';
+  dayPct.textContent = toFa(dPct) + '٪';
+
+  // overall across all days
+  let oTotal=0, oDone=0;
+  PROGRAM.forEach(d=>{
+    d.exercises.forEach((ex,i)=>{
+      const t = totalSetsFor(ex);
+      oTotal += t;
+      oDone += checkedCountFor(d.id, i, ex);
+    });
+  });
+  const oPct = oTotal ? Math.round(oDone/oTotal*100) : 0;
+  const offset = FAB_CIRC * (1 - oPct/100);
+  fabRing.setAttribute('stroke-dasharray', FAB_CIRC.toFixed(1));
+  fabRing.setAttribute('stroke-dashoffset', offset.toFixed(1));
+  fabPct.textContent = toFa(oPct) + '٪';
+  fab.classList.toggle('complete', oPct===100);
+}
+
+fab.addEventListener('click', ()=>{
+  document.querySelector('.app').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* ================= INIT ================= */
+renderTabs();
+renderList();
+updateProgress();
+
+/* ================= PWA: SERVICE WORKER ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+/* ================= PWA: INSTALL PROMPT ================= */
+let deferredPrompt = null;
+const installToast = document.getElementById('installToast');
+const installGo = document.getElementById('installGo');
+const installClose = document.getElementById('installClose');
+const DISMISS_KEY = 'gymInstallDismissed';
+
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!localStorage.getItem(DISMISS_KEY)){
+    setTimeout(()=> installToast.classList.add('show'), 1200);
+  }
+});
+
+installGo.addEventListener('click', async ()=>{
+  installToast.classList.remove('show');
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  }
+});
+installClose.addEventListener('click', ()=>{
+  installToast.classList.remove('show');
+  localStorage.setItem(DISMISS_KEY, '1');
+});
+
+window.addEventListener('appinstalled', ()=>{
+  installToast.classList.remove('show');
+});
+</script>
+</body>
+</html>
